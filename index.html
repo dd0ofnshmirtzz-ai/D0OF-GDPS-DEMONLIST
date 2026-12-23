@@ -1,0 +1,697 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GD Demonlist & Stats</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #0b0d16;
+    color: #f2f3ff;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #151a2c;
+    padding: 25px;
+    text-align: center;
+    border-bottom: 2px solid #303b68;
+}
+
+header h1 {
+    margin: 0;
+    color: #a58bff;
+    font-size: 28px;
+}
+
+header p {
+    color: #9da6c9;
+    margin-bottom: 0;
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 15px;
+    background: #111525;
+}
+
+button {
+    background: #7755d9;
+    color: white;
+    border: none;
+    padding: 11px 17px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #9678ff;
+}
+
+button.secondary {
+    background: #303750;
+}
+
+button.danger {
+    background: #a63b54;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.stat {
+    background: #171d31;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.stat h2 {
+    color: #a58bff;
+    margin: 5px;
+}
+
+.stat p {
+    color: #aab0c9;
+    margin: 5px;
+}
+
+.panel {
+    background: #151a2b;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: 1px solid #303750;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    background: #0c1020;
+    border: 1px solid #343e61;
+    border-radius: 7px;
+    color: white;
+    margin: 6px 0 14px;
+}
+
+label {
+    color: #b8c0e5;
+    font-size: 13px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.search {
+    margin-bottom: 15px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+th, td {
+    text-align: left;
+    padding: 14px 10px;
+    border-bottom: 1px solid #303750;
+}
+
+th {
+    color: #a58bff;
+    font-size: 13px;
+}
+
+td {
+    font-size: 14px;
+}
+
+tr:hover {
+    background: #202640;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.rank {
+    color: #a58bff;
+    font-weight: bold;
+}
+
+.level-name {
+    font-weight: bold;
+    color: white;
+}
+
+.difficulty {
+    color: #ff9b70;
+    font-weight: bold;
+}
+
+.actions {
+    display: flex;
+    gap: 5px;
+}
+
+.actions button {
+    padding: 7px 10px;
+    font-size: 11px;
+}
+
+.hidden {
+    display: none;
+}
+
+footer {
+    text-align: center;
+    color: #737d9e;
+    padding: 25px;
+    font-size: 12px;
+}
+
+@media(max-width: 650px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>GD DEMONLIST</h1>
+    <p>Demonlist & Statistics Viewer</p>
+</header>
+
+<nav>
+    <button onclick="showPage('list')">Demonlist</button>
+    <button onclick="showPage('editor')">Add Level</button>
+    <button onclick="showPage('stats')">Statistics</button>
+    <button onclick="publishList()">Publish / Share</button>
+</nav>
+
+<div class="container">
+
+<!-- DEMONLIST -->
+
+<section id="listPage">
+
+    <div class="stats">
+        <div class="stat">
+            <h2 id="totalLevels">0</h2>
+            <p>Total Levels</p>
+        </div>
+
+        <div class="stat">
+            <h2 id="totalPoints">0</h2>
+            <p>Total Points</p>
+        </div>
+
+        <div class="stat">
+            <h2 id="averageProgress">0%</h2>
+            <p>Average Progress</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Demonlist</h2>
+
+        <input
+            class="search"
+            id="search"
+            placeholder="Search levels, publishers, or verifiers..."
+            oninput="render()"
+        >
+
+        <select id="sort" onchange="render()">
+            <option value="rank">Sort by Placement</option>
+            <option value="name">Sort by Name</option>
+            <option value="difficulty">Sort by Difficulty</option>
+            <option value="points">Sort by Points</option>
+        </select>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Level</th>
+                        <th>Difficulty</th>
+                        <th>Progress</th>
+                        <th>Points</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="levelTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- LEVEL EDITOR -->
+
+<section id="editorPage" class="hidden">
+
+    <div class="panel">
+        <h2 id="editorTitle">Add a Level</h2>
+
+        <form id="levelForm">
+
+            <div class="form-grid">
+
+                <div>
+                    <label>Level Name</label>
+                    <input id="name" required placeholder="Example: Tidal Wave">
+                </div>
+
+                <div>
+                    <label>Level ID</label>
+                    <input id="levelId" required placeholder="Example: 96770071">
+                </div>
+
+                <div>
+                    <label>Publisher</label>
+                    <input id="publisher" required placeholder="Publisher name">
+                </div>
+
+                <div>
+                    <label>Verifier</label>
+                    <input id="verifier" required placeholder="Verifier name">
+                </div>
+
+                <div>
+                    <label>Difficulty</label>
+                    <select id="difficulty">
+                        <option>Extreme Demon</option>
+                        <option>Insane Demon</option>
+                        <option>Hard Demon</option>
+                        <option>Medium Demon</option>
+                        <option>Easy Demon</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Placement</label>
+                    <input id="rank" type="number" min="1" placeholder="Example: 1">
+                </div>
+
+                <div>
+                    <label>Progress (%)</label>
+                    <input id="progress" type="number" min="0" max="100" value="100">
+                </div>
+
+                <div>
+                    <label>Attempts</label>
+                    <input id="attempts" type="number" min="0" value="0">
+                </div>
+
+                <div>
+                    <label>Points</label>
+                    <input id="points" type="number" min="0" value="100">
+                </div>
+
+            </div>
+
+            <button type="submit">Save Level</button>
+            <button type="button" class="secondary" onclick="resetEditor()">Cancel</button>
+
+        </form>
+    </div>
+</section>
+
+<!-- STATISTICS -->
+
+<section id="statsPage" class="hidden">
+
+    <div class="panel">
+        <h2>Statistics Viewer</h2>
+
+        <div class="stats">
+            <div class="stat">
+                <h2 id="extremes">0</h2>
+                <p>Extreme Demons</p>
+            </div>
+
+            <div class="stat">
+                <h2 id="insanes">0</h2>
+                <p>Insane Demons</p>
+            </div>
+
+            <div class="stat">
+                <h2 id="attemptTotal">0</h2>
+                <p>Total Attempts</p>
+            </div>
+        </div>
+
+        <div class="stat">
+            <h2 id="highestPoints">0</h2>
+            <p>Highest Level Points</p>
+        </div>
+    </div>
+
+</section>
+
+<!-- PUBLIC VIEW -->
+
+<section id="publicPage" class="hidden">
+    <div class="panel">
+        <h2>Public Demonlist</h2>
+        <p>This is a shared, read-only version of the list.</p>
+        <div id="publicContent"></div>
+        <button class="secondary" onclick="showPage('list')">
+            Back to Editor
+        </button>
+    </div>
+</section>
+
+</div>
+
+<footer>
+    Geometry Dash Demonlist & Stats Viewer
+    <br>
+    Fan-made project. Not affiliated with RobTop Games.
+</footer>
+
+<script>
+
+// DATA
+
+let levels = JSON.parse(localStorage.getItem("gdLevels")) || [];
+
+let editingId = null;
+let readOnly = false;
+
+const $ = id => document.getElementById(id);
+
+function save() {
+    localStorage.setItem("gdLevels", JSON.stringify(levels));
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// PAGE NAVIGATION
+
+function showPage(page) {
+    ["list", "editor", "stats", "public"].forEach(p => {
+        $(p + "Page").classList.toggle("hidden", p !== page);
+    });
+
+    if (page === "stats") updateStats();
+    if (page === "list") render();
+}
+
+// ADD / EDIT LEVEL
+
+$("levelForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    if (readOnly) return;
+
+    const level = {
+        name: $("name").value.trim(),
+        id: $("levelId").value.trim(),
+        publisher: $("publisher").value.trim(),
+        verifier: $("verifier").value.trim(),
+        difficulty: $("difficulty").value,
+        rank: Number($("rank").value) || levels.length + 1,
+        progress: Number($("progress").value),
+        attempts: Number($("attempts").value),
+        points: Number($("points").value)
+    };
+
+    if (
+        !level.name || !level.id ||
+        !level.publisher || !level.verifier ||
+        !Number.isFinite(level.progress) ||
+        level.progress < 0 || level.progress > 100 ||
+        level.attempts < 0 || level.points < 0
+    ) {
+        alert("Please enter valid level information.");
+        return;
+    }
+
+    if (editingId !== null) {
+        levels[editingId] = level;
+    } else {
+        levels.push(level);
+    }
+
+    save();
+    resetEditor();
+    showPage("list");
+});
+
+function editLevel(index) {
+    const l = levels[index];
+
+    editingId = index;
+
+    $("editorTitle").textContent = "Edit Level";
+
+    $("name").value = l.name;
+    $("levelId").value = l.id;
+    $("publisher").value = l.publisher;
+    $("verifier").value = l.verifier;
+    $("difficulty").value = l.difficulty;
+    $("rank").value = l.rank;
+    $("progress").value = l.progress;
+    $("attempts").value = l.attempts;
+    $("points").value = l.points;
+
+    showPage("editor");
+}
+
+function deleteLevel(index) {
+    if (readOnly) return;
+
+    if (confirm("Delete this level?")) {
+        levels.splice(index, 1);
+        save();
+        render();
+    }
+}
+
+function resetEditor() {
+    editingId = null;
+    $("levelForm").reset();
+    $("progress").value = 100;
+    $("attempts").value = 0;
+    $("points").value = 100;
+    $("editorTitle").textContent = "Add a Level";
+}
+
+// DEMONLIST DISPLAY
+
+function render() {
+    const query = $("search").value.toLowerCase();
+
+    let filtered = levels
+        .map((level, index) => ({...level, originalIndex: index}))
+        .filter(l =>
+            [l.name, l.id, l.publisher, l.verifier]
+            .some(v => String(v).toLowerCase().includes(query))
+        );
+
+    const sort = $("sort").value;
+
+    if (sort === "rank") {
+        filtered.sort((a,b) => a.rank - b.rank);
+    }
+
+    if (sort === "name") {
+        filtered.sort((a,b) => a.name.localeCompare(b.name));
+    }
+
+    if (sort === "difficulty") {
+        const order = [
+            "Extreme Demon", "Insane Demon",
+            "Hard Demon", "Medium Demon", "Easy Demon"
+        ];
+        filtered.sort((a,b) =>
+            order.indexOf(a.difficulty) - order.indexOf(b.difficulty)
+        );
+    }
+
+    if (sort === "points") {
+        filtered.sort((a,b) => b.points - a.points);
+    }
+
+    $("levelTable").innerHTML = filtered.map(l => `
+        <tr>
+            <td class="rank">#${escapeHTML(l.rank)}</td>
+            <td>
+                <span class="level-name">${escapeHTML(l.name)}</span>
+                <br>
+                <small>ID: ${escapeHTML(l.id)}</small>
+            </td>
+            <td class="difficulty">${escapeHTML(l.difficulty)}</td>
+            <td>${escapeHTML(l.progress)}%</td>
+            <td>${escapeHTML(l.points)}</td>
+            <td class="actions">
+                ${readOnly ? "" : `
+                    <button onclick="editLevel(${l.originalIndex})">Edit</button>
+                    <button class="danger" onclick="deleteLevel(${l.originalIndex})">X</button>
+                `}
+            </td>
+        </tr>
+    `).join("");
+
+    $("totalLevels").textContent = levels.length;
+
+    $("totalPoints").textContent =
+        levels.reduce((sum,l) => sum + l.points, 0);
+
+    const avg = levels.length
+        ? levels.reduce((sum,l) => sum + l.progress, 0) / levels.length
+        : 0;
+
+    $("averageProgress").textContent = avg.toFixed(1) + "%";
+}
+
+// STATISTICS
+
+function updateStats() {
+    $("extremes").textContent =
+        levels.filter(l => l.difficulty === "Extreme Demon").length;
+
+    $("insanes").textContent =
+        levels.filter(l => l.difficulty === "Insane Demon").length;
+
+    $("attemptTotal").textContent =
+        levels.reduce((sum,l) => sum + l.attempts, 0);
+
+    $("highestPoints").textContent =
+        levels.length ? Math.max(...levels.map(l => l.points)) : 0;
+}
+
+// ONLINE SHARING
+
+function publishList() {
+    const data = JSON.stringify(levels);
+
+    const encoded = btoa(
+        new TextEncoder().encode(data)
+            .reduce((s,b) => s + String.fromCharCode(b), "")
+    );
+
+    const url = location.href.split("#")[0] +
+        "#published=" + encoded;
+
+    if (url.length > 50000) {
+        alert("Your list is too large to share using a URL.");
+        return;
+    }
+
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(url)
+            .then(() => alert("Public link copied! Share it with others."))
+            .catch(() => prompt("Copy your public link:", url));
+    } else {
+        prompt("Copy your public link:", url);
+    }
+}
+
+// LOAD PUBLIC LIST
+
+function loadPublicList() {
+    const hash = location.hash;
+
+    if (!hash.startsWith("#published=")) return;
+
+    try {
+        const encoded = hash.substring("#published=".length);
+
+        const binary = atob(encoded);
+
+        const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+
+        const imported = JSON.parse(
+            new TextDecoder().decode(bytes)
+        );
+
+        if (
+            !Array.isArray(imported) ||
+            imported.length > 500 ||
+            !imported.every(l =>
+                l && typeof l.name === "string" &&
+                typeof l.id === "string" &&
+                typeof l.publisher === "string" &&
+                typeof l.verifier === "string" &&
+                typeof l.difficulty === "string" &&
+                Number.isFinite(l.rank) &&
+                Number.isFinite(l.progress) &&
+                Number.isFinite(l.attempts) &&
+                Number.isFinite(l.points) &&
+                l.progress >= 0 && l.progress <= 100 &&
+                l.attempts >= 0 && l.points >= 0
+            )
+        ) throw new Error("Invalid list");
+
+        levels = imported;
+        readOnly = true;
+
+        $("publicContent").innerHTML = `
+            <p>Shared list loaded successfully!</p>
+        `;
+
+        $("editorPage").classList.add("hidden");
+
+        render();
+        showPage("public");
+
+    } catch (error) {
+        alert("Unable to load this public list.");
+    }
+}
+
+// INITIALIZE
+
+loadPublicList();
+
+if (!readOnly) {
+    render();
+}
+
+</script>
+
+</body>
+</html>
